@@ -36,12 +36,7 @@ import {
   compileUrlPatterns,
   isImageRequest,
 } from "../../utils/requests.js";
-import {
-  filterHeaders,
-  getChromeExecutablePath,
-  getChromeExecutableVersion,
-  installMouseHelper,
-} from "../../utils/browser.js";
+import { filterHeaders, getChromeExecutablePath, installMouseHelper } from "../../utils/browser.js";
 import {
   deepMerge,
   extractStorageForPage,
@@ -94,7 +89,6 @@ export class CDPService extends EventEmitter {
   private fingerprintData: BrowserFingerprintWithHeaders | null;
   private sessionContext: SessionData | null;
   private chromeExecPath: string;
-  private chromeVersion: string | null;
   private wsProxyServer: httpProxy;
   private primaryPage: Page | null;
   private launchConfig?: BrowserLauncherOptions;
@@ -134,7 +128,6 @@ export class CDPService extends EventEmitter {
     this.fingerprintData = null;
     this.sessionContext = null;
     this.chromeExecPath = getChromeExecutablePath();
-    this.chromeVersion = getChromeExecutableVersion(this.chromeExecPath);
     this.defaultTimezone = env.DEFAULT_TIMEZONE || Intl.DateTimeFormat().resolvedOptions().timeZone;
     this.trackedOrigins = new Set<string>();
     this.chromeSessionService = new ChromeContextService(logger);
@@ -717,7 +710,6 @@ export class CDPService extends EventEmitter {
 
               const fingerprintGen = new FingerprintGenerator(fingerprintOptions);
               this.fingerprintData = fingerprintGen.getFingerprint();
-              this.alignFingerprintVersionWithBinary();
             },
             (error) => {
               this.logger.error({ err: error }, "[CDPService] Error generating fingerprint");
@@ -729,7 +721,6 @@ export class CDPService extends EventEmitter {
             },
           );
         } else if (this.fingerprintData) {
-          this.alignFingerprintVersionWithBinary();
           this.logger.info(
             `[CDPService] Using existing fingerprint with user agent: ${this.fingerprintData.fingerprint.navigator.userAgent}`,
           );
@@ -1085,66 +1076,6 @@ export class CDPService extends EventEmitter {
       );
 
       throw categorizedError;
-    }
-  }
-
-  private alignFingerprintVersionWithBinary() {
-    if (!this.fingerprintData || !this.chromeVersion) {
-      return;
-    }
-
-    const { fingerprint, headers } = this.fingerprintData;
-    const majorVersion = this.chromeVersion.split(".")[0];
-    const chromeUserAgent = fingerprint.navigator.userAgent;
-    const chromeUserAgentData = fingerprint.navigator.userAgentData;
-
-    if (chromeUserAgent) {
-      fingerprint.navigator.userAgent = chromeUserAgent.replace(
-        /Chrome\/\d+(?:\.\d+){0,3}/,
-        `Chrome/${this.chromeVersion}`,
-      );
-    }
-
-    if (chromeUserAgentData?.brands) {
-      chromeUserAgentData.brands = chromeUserAgentData.brands.map((brand) => ({
-        ...brand,
-        version: brand.brand === "Not;A=Brand" ? brand.version : majorVersion,
-      }));
-    }
-
-    if (chromeUserAgentData) {
-      chromeUserAgentData.fullVersionList = (
-        chromeUserAgentData.fullVersionList ||
-        chromeUserAgentData.brands ||
-        []
-      ).map((brand) => ({
-        ...brand,
-        version: brand.brand === "Not;A=Brand" ? "99.0.0.0" : this.chromeVersion!,
-      }));
-      chromeUserAgentData.uaFullVersion = this.chromeVersion;
-    }
-
-    const headerUserAgent = headers["user-agent"] || headers["User-Agent"];
-    if (headerUserAgent) {
-      headers["user-agent"] = headerUserAgent.replace(
-        /Chrome\/\d+(?:\.\d+){0,3}/,
-        `Chrome/${this.chromeVersion}`,
-      );
-      delete headers["User-Agent"];
-    }
-
-    const brandHeaderValue = chromeUserAgentData?.brands
-      ?.map((brand) => `"${brand.brand}";v="${brand.version}"`)
-      .join(", ");
-    if (brandHeaderValue && headers["sec-ch-ua"]) {
-      headers["sec-ch-ua"] = brandHeaderValue;
-    }
-
-    const fullVersionHeaderValue = chromeUserAgentData?.fullVersionList
-      ?.map((brand) => `"${brand.brand}";v="${brand.version}"`)
-      .join(", ");
-    if (fullVersionHeaderValue && headers["sec-ch-ua-full-version-list"]) {
-      headers["sec-ch-ua-full-version-list"] = fullVersionHeaderValue;
     }
   }
 
