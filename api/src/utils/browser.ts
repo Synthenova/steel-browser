@@ -1,4 +1,5 @@
 import fs from "fs";
+import { execFileSync } from "child_process";
 import path from "path";
 import { Page } from "puppeteer-core";
 import { env } from "../env.js";
@@ -30,6 +31,19 @@ export const getChromeExecutablePath = () => {
   }
 
   return "/usr/bin/chromium";
+};
+
+export const getChromeExecutableVersion = (executablePath: string): string | null => {
+  try {
+    const stdout = execFileSync(executablePath, ["--version"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    const match = stdout.match(/(\d+\.\d+\.\d+\.\d+)/);
+    return match?.[1] ?? null;
+  } catch {
+    return null;
+  }
 };
 
 export async function installMouseHelper(page: Page, device: string) {

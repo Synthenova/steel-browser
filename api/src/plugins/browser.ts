@@ -52,7 +52,12 @@ const browserInstancePlugin: FastifyPluginAsync = async (fastify, _options) => {
     fastify.log.info("Using in-memory log storage");
   }
 
-  const cdpService = new CDPService({}, fastify.log, storage, enableConsoleLogging);
+  const cdpService = new CDPService(
+    { keepAlive: env.AUTO_LAUNCH_BROWSER },
+    fastify.log,
+    storage,
+    enableConsoleLogging,
+  );
 
   fastify.decorate("cdpService", cdpService);
   fastify.decorate(
@@ -69,6 +74,10 @@ const browserInstancePlugin: FastifyPluginAsync = async (fastify, _options) => {
   );
 
   fastify.addHook("onListen", async function () {
+    if (!env.AUTO_LAUNCH_BROWSER) {
+      this.log.info("Skipping default browser launch");
+      return;
+    }
     this.log.info("Launching default browser...");
     await cdpService.launch();
   });

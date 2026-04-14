@@ -104,6 +104,7 @@ export const handleGetSessionDetails = async (
       timeout: 0,
       creditsUsed: 0,
       websocketUrl: getBaseUrl("ws"),
+      browserWSEndpoint: "",
       debugUrl: getUrl("v1/sessions/debug"),
       debuggerUrl: getUrl("v1/devtools/inspector.html"),
       sessionViewerUrl: getBaseUrl(),

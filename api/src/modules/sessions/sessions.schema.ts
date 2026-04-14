@@ -102,6 +102,10 @@ const SessionDetails = z.object({
   timeout: z.number().int().describe("Session timeout duration in milliseconds"),
   creditsUsed: z.number().int().describe("Amount of credits consumed by the session"),
   websocketUrl: z.string().describe("URL for the session's WebSocket connection"),
+  browserWSEndpoint: z
+    .string()
+    .optional()
+    .describe("Browser-level DevTools WebSocket URL for direct CDP attachment"),
   debugUrl: z.string().describe("URL for a viewing the live browser instance for the session"),
   debuggerUrl: z.string().describe("URL for debugging the session"),
   sessionViewerUrl: z.string().describe("URL to view session details"),

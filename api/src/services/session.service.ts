@@ -36,6 +36,7 @@ const sessionStats = {
 const defaultSession = {
   status: "idle" as SessionDetails["status"],
   websocketUrl: getBaseUrl("ws"),
+  browserWSEndpoint: "",
   debugUrl: getUrl("v1/sessions/debug"),
   debuggerUrl: getUrl("v1/devtools/inspector.html"),
   sessionViewerUrl: getBaseUrl(),
@@ -164,10 +165,11 @@ export class SessionService {
       deviceConfig,
     });
 
-    const userDataDir =
-      options.userDataDir || options.persist === true
-        ? path.join(dirname(fileURLToPath(import.meta.url)), "..", "..", "user-data-dir")
-        : env.CHROME_USER_DATA_DIR || path.join(os.tmpdir(), "steel-chrome");
+    const userDataDir = options.userDataDir
+      ? options.userDataDir
+      : options.persist === true
+      ? path.join(dirname(fileURLToPath(import.meta.url)), "..", "..", "user-data-dir")
+      : env.CHROME_USER_DATA_DIR || path.join(os.tmpdir(), "steel-chrome");
     await mkdir(userDataDir, { recursive: true });
 
     if (proxyUrl) {
@@ -230,6 +232,7 @@ export class SessionService {
 
       Object.assign(this.activeSession, {
         websocketUrl: "",
+        browserWSEndpoint: "",
         debugUrl: "",
         sessionViewerUrl: "",
         userAgent:
@@ -245,6 +248,7 @@ export class SessionService {
 
       Object.assign(this.activeSession, {
         websocketUrl: getBaseUrl("ws"),
+        browserWSEndpoint: this.cdpService.getBrowserWSEndpoint(),
         debugUrl: getUrl("v1/sessions/debug"),
         debuggerUrl: getUrl("v1/devtools/inspector.html"),
         sessionViewerUrl: getBaseUrl(),

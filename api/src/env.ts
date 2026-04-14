@@ -15,6 +15,7 @@ const envSchema = z.object({
     .optional()
     .transform((val) => val === "true" || val === "1")
     .default("false"),
+  CHROME_DEBUG_PORT: z.string().optional().default("9222"),
   CDP_REDIRECT_PORT: z.string().optional().default("9222"),
   CDP_DOMAIN: z.string().optional(),
   PROXY_URL: z.string().optional(),
@@ -76,6 +77,11 @@ const envSchema = z.object({
     .transform((val) => val === "true" || val === "1")
     .default("false"),
   LOG_STORAGE_PATH: z.string().optional(),
+  AUTO_LAUNCH_BROWSER: z
+    .string()
+    .optional()
+    .transform((val) => val === "true" || val === "1")
+    .default("true"),
   DISABLE_CHROME_SANDBOX: z
     .string()
     .optional()
